@@ -1,0 +1,62 @@
+services:
+  grocy:
+    image: lscr.io/linuxserver/grocy@sha256:93975fb6e86b4580ed0306160e604ef32e05779ad4462175bbc28d6da88bef81
+    container_name: mi-cocina-grocy
+    environment:
+      PUID: ${GROCY_PUID:-911}
+      PGID: ${GROCY_PGID:-911}
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+    volumes:
+      - grocy-config:/config
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mi-cocina:latest
+    container_name: mi-cocina-web
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      GROCY_BASE_URL: http://grocy
+      APP_PUBLIC_URL: https://cocina.agustinpolicano.com
+      APP_SESSION_SECRET: ${APP_SESSION_SECRET:?Set APP_SESSION_SECRET in .env.vps}
+    depends_on:
+      - grocy
+    ports:
+      - "127.0.0.1:3002:3000"
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mi-cocina:latest
+    container_name: mi-cocina-mcp
+    command: ["npm", "run", "mcp:http"]
+    environment:
+      NODE_ENV: production
+      GROCY_BASE_URL: http://grocy
+      MCP_PUBLIC_URL: https://cocina.agustinpolicano.com
+      MCP_HTTP_HOST: 0.0.0.0
+      MCP_HTTP_PORT: 3003
+      MCP_OAUTH_STORE_PATH: /data/mcp-oauth.json
+      MCP_GROCY_USERNAME: ${MCP_GROCY_USERNAME:?Set a dedicated Grocy user in .env.vps}
+      MCP_GROCY_PASSWORD: ${MCP_GROCY_PASSWORD:?Set MCP_GROCY_PASSWORD in .env.vps}
+    depends_on:
+      - grocy
+    ports:
+      - "127.0.0.1:3003:3003"
+    volumes:
+      - mcp-oauth-data:/data
+    restart: unless-stopped
+
+volumes:
+  grocy-config:
+    name: mi-cocina-grocy-vps-config
+  mcp-oauth-data:
+    name: mi-cocina-mcp-oauth-data

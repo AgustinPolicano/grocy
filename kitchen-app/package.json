@@ -1,0 +1,41 @@
+{
+  "name": "kitchen-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "mcp": "tsx mcp/stdio-entry.ts",
+    "mcp:http": "tsx mcp/http-entry.ts",
+    "test:mcp": "tsx mcp/smoke-test.ts",
+    "test:mcp:http": "tsx mcp/http-smoke-test.ts",
+    "test:mcp:oauth": "tsx mcp/oauth-smoke-test.ts",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.6",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "clsx": "^2.1.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.9",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.4.0",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^15.5.9",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3"
+  }
+}
