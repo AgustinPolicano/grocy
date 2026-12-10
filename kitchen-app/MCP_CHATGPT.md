@@ -38,6 +38,7 @@ Write tools require `confirm: true` and an explicit user confirmation:
 - `set_shopping_item_done`
 - `remove_shopping_item`
 - `add_recipe_missing_to_shopping_list`
+- `create_meal_plan_section`
 - `add_recipe_to_meal_plan`
 - `remove_meal_from_plan`
 - `mark_recipe_cooked`
@@ -54,6 +55,10 @@ does not add, remove or otherwise modify stock. For unit conversions,
 `create_quantity_unit` interprets each factor as the number of existing units
 equal to one new unit. For example, creating kilograms with a conversion to
 grams uses a factor of 1000.
+
+`create_meal_plan_section` creates a named meal-plan section such as Almuerzo
+or Cena. Grocy assigns the ID automatically; the tool returns it for use with
+`add_recipe_to_meal_plan`. Confirm before creating a section.
 
 For a Coto product, first call `import_coto_product` and show the extracted
 details to the user. Use `get_product_creation_options` to identify the unit and

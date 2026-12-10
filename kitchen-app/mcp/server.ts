@@ -1193,6 +1193,76 @@ server.registerTool(
 );
 
 server.registerTool(
+  "create_meal_plan_section",
+  {
+    title: "Crear sección del plan de comidas",
+    description:
+      "Crea una sección de comida en Grocy, por ejemplo Almuerzo o Cena. Grocy asigna el ID positivo automáticamente. Requiere confirmación explícita.",
+    inputSchema: {
+      name: z.string().trim().min(1).max(100).describe("Nombre de la sección"),
+      sort_number: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .describe("Orden de aparición; si se omite, se agrega al final."),
+      confirm: z
+        .boolean()
+        .describe("true solo después de confirmar la creación de la sección"),
+    },
+  },
+  async ({ name, sort_number, confirm }) => {
+    try {
+      if (!confirm) {
+        throw new Error("Necesito tu confirmación antes de crear la sección.");
+      }
+      const client = await createGrocyClient();
+      const sections = asList(
+        await client.request("objects/meal_plan_sections"),
+      );
+      const normalizedName = name.trim().toLocaleLowerCase("es-AR");
+      if (
+        sections.some(
+          (section) =>
+            stringValue(section.name).trim().toLocaleLowerCase("es-AR") ===
+            normalizedName,
+        )
+      ) {
+        throw new Error(`Ya existe una sección llamada "${name.trim()}" en Grocy.`);
+      }
+      const nextSortNumber =
+        sort_number ??
+        Math.max(
+          0,
+          ...sections.map((section) => numberValue(section.sort_number)),
+        ) +
+          1;
+      const created = asEntity(
+        await client.request("objects/meal_plan_sections", {
+          method: "POST",
+          body: JSON.stringify({
+            name: name.trim(),
+            sort_number: nextSortNumber,
+          }),
+        }),
+      );
+      const sectionId = numberValue(created.created_object_id ?? created.id);
+      if (sectionId <= 0) {
+        throw new Error("Grocy no devolvió un ID positivo para la sección creada.");
+      }
+      return toolResult({
+        ok: true,
+        section_id: sectionId,
+        name: name.trim(),
+        sort_number: nextSortNumber,
+      });
+    } catch (error) {
+      return toolError(error);
+    }
+  },
+);
+
+server.registerTool(
   "get_meal_plan",
   {
     title: "Ver plan semanal",

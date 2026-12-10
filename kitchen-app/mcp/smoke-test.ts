@@ -31,6 +31,7 @@ async function main() {
       "set_shopping_item_done",
       "remove_shopping_item",
       "get_meal_plan_sections",
+      "create_meal_plan_section",
       "get_meal_plan",
       "add_recipe_to_meal_plan",
       "remove_meal_from_plan",
